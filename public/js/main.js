@@ -33,6 +33,7 @@ import { renderWorkspaces, renderWorkspace, renderProject } from "./views/worksp
 import { handleIoClick, handleIoChange } from "./views/simpleio.js";
 import { handleQuickClick, handleQuickSubmit, renderTodo, handleTodoChange } from "./views/quicktodo.js";
 import { renderInvestors, handleInvClick, handleInvChange, handleInvSubmit } from "./views/investors.js";
+import { renderDocs, handleDocsClick, handleDocsChange, handleDocsInput, handleDocsSubmit } from "./views/docs.js";
 import { renderSimpleHome, renderSimpleWorkspace, renderSimpleProject, handleSimpleClick, handleSimpleSubmit, simpleCapture } from "./views/simple.js";
 import { renderCalendar, handleCalendarClick, renderFollowUps, renderSearch, runSearch, renderAlerts, renderSettings, handleSettingsChange, handleSettingsClick, renderPlanned, pushSupported, snoozeAlert, applyTheme } from "./views/other.js";
 
@@ -41,6 +42,7 @@ const NAV = [
   { key: "home", label: "Home", icon: "home", href: "#/home" },
   { key: "todo", label: "To-do", icon: "check", href: "#/todo" },
   { key: "investors", label: "Investors", icon: "invest", href: "#/investors" },
+  { key: "docs", label: "Docs & contracts", icon: "notes", href: "#/docs" },
   { key: "finance", label: "Finance", icon: "finance", href: "#/finance" },
   { key: "personal", label: "Personal", icon: "user", href: "#/personal" }
 ];
@@ -56,7 +58,7 @@ function parseRoute() {
   const r = { name: seg[0] || "home", a: seg[1], b: seg[2], c: seg[3], params };
   return r;
 }
-const navKey = r => ({ home: "home", tasks: "tasks", board: "tasks", calendar: "tasks", followups: "tasks", workspaces: "home", w: "home", p: "home", classic: "home", investors: "investors", todo: "todo", finance: "finance", reports: "finance", personal: "personal", goals: "personal", notes: "personal", settings: "settings", search: "search", alerts: "alerts" }[r.name] || "home");
+const navKey = r => ({ home: "home", tasks: "tasks", board: "tasks", calendar: "tasks", followups: "tasks", workspaces: "home", w: "home", p: "home", classic: "home", investors: "investors", docs: "docs", todo: "todo", finance: "finance", reports: "finance", personal: "personal", goals: "personal", notes: "personal", settings: "settings", search: "search", alerts: "alerts" }[r.name] || "home");
 
 function render() {
   if (!state.user) return;
@@ -95,6 +97,7 @@ function render() {
       case "classic": renderHome(view); title = "Command Centre"; break;
       case "todo": renderTodo(view); title = "To-do"; break;
       case "investors": renderInvestors(view, r.a, r.b || "overview", render); title = "Investor Portal"; break;
+      case "docs": renderDocs(view, r.a, r.b); title = "Documents & contracts"; break;
       default: renderSimpleHome(view); title = "Home";
     }
   } catch (e) {
@@ -124,7 +127,7 @@ function renderNav() {
       ${wsOpen() ? activeWorkspaces().map(w => `<a href="#/w/${w.id}" class="${state.route.a === w.id ? "on" : ""}"><i class="dot" style="background:${esc(w.color)}"></i>${esc(w.name)}</a>`).join("") : ""}</div>
     <div class="side-foot"><img class="side-mark" src="/icons/logo.svg" alt="J." width="26" height="26" title="J. Desk"><a href="#/settings" class="${k === "settings" ? "on" : ""}">${ICON.settings}<span>Settings</span></a><a href="#/search" class="${k === "search" ? "on" : ""}">${ICON.search}<span>Search</span></a></div>`;
   $("bottomnav").innerHTML = [
-    ["home", "#/home", "home", "Home"], ["todo", "#/todo", "check", "To-do"], ["capture", null, "plus", "Capture"], ["investors", "#/investors", "invest", "Investors"], ["finance", "#/finance", "finance", "Finance"], ["personal", "#/personal", "user", "Personal"]
+    ["home", "#/home", "home", "Home"], ["todo", "#/todo", "check", "To-do"], ["capture", null, "plus", "Capture"], ["investors", "#/investors", "invest", "Investors"], ["docs", "#/docs", "notes", "Docs"], ["finance", "#/finance", "finance", "Finance"], ["personal", "#/personal", "user", "Personal"]
   ].map(([key, href, ic, label]) => key === "capture" ? `<button class="bn-capture" data-act="capture" aria-label="Quick capture">${ICON.plus}</button>` :
     `<a href="${href}" class="${k === key ? "on" : ""}">${ICON[ic]}<span>${label}</span>${counts[key] ? `<b class="cnt">${counts[key]}</b>` : ""}</a>`).join("");
   const b = $("bellCount"); b.hidden = !unread; b.textContent = unread > 99 ? "99+" : unread;
@@ -151,6 +154,7 @@ document.addEventListener("click", async e => {
   if (await handleSimpleClick(act, el)) return;
   if (await handleIoClick(act, el)) return;
   if (await handleInvClick(act, el)) return;
+  if (await handleDocsClick(act, el)) return;
   if (await handleCaptureClick(act, el)) return;
   if (await handleTaskClick(act, el)) return;
   if (await handleFormClick(act, el)) return;
@@ -212,6 +216,7 @@ document.addEventListener("keydown", e => {
 document.addEventListener("change", async e => {
   if (await handleIoChange(e)) return;
   if (await handleInvChange(e)) return;
+  if (handleDocsChange(e)) return;
   if (await handleTodoChange(e)) return;
   if (handleCaptureChange(e)) return;
   if (handleTaskChange(e)) return;
@@ -244,6 +249,7 @@ document.addEventListener("input", e => {
   handleTaskInput(e);
   if (handleCaptureInput(e)) return;
   if (handleKnowledgeInput(e)) return;
+  if (handleDocsInput(e, keepFocus)) return;
   if (handleNotesInput(e, keepFocus)) return;
   if (handlePartnerInput(e, keepFocus)) return;
   if (handleMoneyInput(e, keepFocus)) return;
@@ -260,6 +266,7 @@ document.addEventListener("submit", async e => {
   if (await handleQuickSubmit(form)) return;
   if (await handleSimpleSubmit(form)) return;
   if (await handleInvSubmit(form)) return;
+  if (await handleDocsSubmit(form)) return;
   if (await handleCaptureSubmit(form)) return;
   if (await handleTaskSubmit(form)) return;
   if (await handleFormSubmit(form)) return;

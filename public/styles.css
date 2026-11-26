@@ -147,7 +147,7 @@ input[type="date"].input, input[type="time"].input { min-width: 0; }
 .offline { background: var(--warn-soft); color: var(--warn); text-align: center; padding: 6px 12px; font-size: .86rem; }
 .view { max-width: 1240px; margin: 0 auto; padding: 18px max(14px, env(safe-area-inset-right)) calc(var(--bn-h) + env(safe-area-inset-bottom) + 28px) max(14px, env(safe-area-inset-left)); display: grid; gap: 20px; outline: none; }
 
-.bottomnav { position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, 1fr); align-items: center; background: var(--surface); border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); height: calc(var(--bn-h) + env(safe-area-inset-bottom)); }
+.bottomnav { position: fixed; z-index: 35; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(7, 1fr); align-items: center; background: var(--surface); border-top: 1px solid var(--line); padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); height: calc(var(--bn-h) + env(safe-area-inset-bottom)); }
 .bottomnav a, .bottomnav button { display: grid; justify-items: center; gap: 1px; border: 0; background: none; color: var(--faint); font-size: .68rem; font-weight: 500; text-decoration: none; position: relative; cursor: pointer; padding-top: 6px; height: var(--bn-h); align-content: center; }
 .bottomnav .on { color: var(--accent); }
 .bottomnav .cnt { position: absolute; top: 4px; left: calc(50% + 6px); background: var(--bad); color: #fff; font: 600 .6rem/15px var(--font); min-width: 15px; padding: 0 4px; border-radius: 8px; }
@@ -1220,3 +1220,12 @@ a.sw-tr:hover { background: var(--surface-2); text-decoration: none; }
 .iv-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .85rem; }
 .iv-costline span { display: flex; align-items: center; gap: 8px; } .iv-costline input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); }
 .iv-costline b { text-align: right; }
+
+/* Documents & contracts register */
+.reg-switch { justify-self: start; width: max-content; max-width: 100%; }
+.reg-switch button { padding: 6px 16px; font-weight: 500; }
+.exp { display: inline-flex; align-items: center; gap: 4px; font-size: .74rem; font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+.exp svg { width: 13px; height: 13px; }
+.exp-expired { background: var(--bad-soft); color: var(--bad); }
+.exp-soon { background: var(--warn-soft); color: var(--warn); }
+.exp-ok { background: var(--ok-soft); color: var(--ok); }

@@ -176,13 +176,13 @@ export async function removeLink(linkId) {
 }
 
 /** Upload a file to private storage and record it. Removes the stored object if the record can't be saved. */
-export async function uploadDocument(file, { workspace_id, title, category = "other", tags = [], notes = null }, safeName) {
+export async function uploadDocument(file, { workspace_id, title, category = "other", tags = [], notes = null, ...extra }, safeName) {
   if (file.size > 25 * 1024 * 1024) return { error: "Files can be up to 25 MB." };
   const id = crypto.randomUUID();
   const path = `${workspace_id}/${id}/${safeName(file.name)}`;
   const up = await run(sb.storage.from("documents").upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false }));
   if (up.error) return up;
-  const r = await run(sb.from("documents").insert({ id, workspace_id, title: title || file.name, kind: "file", storage_path: path, mime_type: file.type || null, size_bytes: file.size, category, tags, notes }).select().single());
+  const r = await run(sb.from("documents").insert({ id, workspace_id, title: title || file.name, kind: "file", storage_path: path, mime_type: file.type || null, size_bytes: file.size, category, tags, notes, ...extra }).select().single());
   if (r.error) { await sb.storage.from("documents").remove([path]); return r; }
   state.documents.unshift(r.data); emit("data");
   return r;

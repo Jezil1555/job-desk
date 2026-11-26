@@ -146,3 +146,10 @@ Every task in a project reads as a milestone (project page → **Tasks & timelin
 | Project finish | forecast = latest of (actual for done tasks, today for late open tasks, target otherwise); delay vs the latest baseline | `projectSchedule()` |
 
 Alerts (`run_reminders`): **Due tomorrow** (within 24h, day before), **Due today** (from 08:00 on the target day), **N d late** once a day while open, and **Target moved** to the owner when someone else pushes the target later.
+
+## Documents & contracts register (26 Nov 2026)
+- Sidebar **Docs & contracts** (phone: **Docs** in the bottom bar) → **D'Lusso | Commerx** → **Company documents** (CR, licence, AoA, establishment/tax cards, Civil Defence, labour approvals, lease, contracts…) and **Staff documents** (QID, passport, visa, employment contract…).
+- Each entry is an ordinary private document (`documents` row, bucket `documents`, 10-minute signed links, same RLS, audit and search) with `register` (dlusso|commerx), `register_section` (company|staff), `doc_type`, optional `person_name` (required for staff), `ref_no`, `issue_date`, `expiry_date`. Mediate Trading papers go under Commerx.
+- Uploads accept PDF (and JPG/PNG photos), max 25 MB. Expiry is shown as **Expired** (red) or **Expires in N days** within 60 days (amber); the header counts both. Dates are compared as calendar dates; nothing is assumed when no expiry is entered.
+- Staff documents are grouped by person, people with an expired document first. Anyone who is a member of the register's workspace can see them — keep that workspace owner-only while it holds QID/passport copies.
+- Register documents live in the workspace that already holds them, else the one named "D'Lusso & Commerx".
