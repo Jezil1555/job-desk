@@ -136,3 +136,9 @@ Notes & documents (private storage, signed URLs), goals & habits, reports (daily
 - Migration `20261126160000_documents_register.sql` (additive: 7 nullable columns + checks + index on `documents`); rollback `supabase/rollback/20261126160000_documents_register.down.sql` (keeps files, copies register details into notes). Verified on production in a rolled-back transaction before applying.
 - Frontend: `js/registry.js` (pure rules: types, expiry state, grouping, validation), `js/views/docs.js` (page, upload/edit sheet, open/delete), route `#/docs/<dlusso|commerx>/<company|staff>`, sidebar + bottom-nav entry, `uploadDocument` passes extra columns. Service worker cache v46.
 - Tests: unit 107/107 (5 new); new e2e `tests/e2e/docs_register.py` 23/23 (desktop + phone light/dark). `simple_work.py` unchanged before/after (30 checks then its existing `.sw-prev` timeout); `run.py` is stale (waits for `#homeCap`, removed earlier) — not touched.
+
+## 2026-11-26 — Private document vault + share links
+- Migration `20261126180000_vault.sql`: `vault_entities`, `vault_categories`, `vault_docs`, `vault_shares` (owner-only RLS, guards), private `vault` bucket with per-user folder policies, `vault_share_resolve()` (service role only). Rollback refuses while vault documents exist. Core tables and token default checked on production in a rolled-back transaction.
+- Edge function `vault-share` (verify_jwt off; token is the credential) → title, sender, 10-minute view/download links.
+- Frontend: `views/docs.js` rewritten as the vault (home, entity, personal, upload/edit, share sheet with copy/WhatsApp/turn off), public page `s.html` + `js/share.js`, `/?signup=1` opens sign-up, one-time move of the earlier register documents. Service worker v47.
+- Tests: unit 108/108; e2e `docs_register.py` 28/28 (move, privacy against another login's rows, entity/category/staff/personal, share, public page, revoke, signup link, phone light/dark).

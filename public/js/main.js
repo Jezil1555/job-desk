@@ -97,7 +97,7 @@ function render() {
       case "classic": renderHome(view); title = "Command Centre"; break;
       case "todo": renderTodo(view); title = "To-do"; break;
       case "investors": renderInvestors(view, r.a, r.b || "overview", render); title = "Investor Portal"; break;
-      case "docs": renderDocs(view, r.a, r.b); title = "Documents & contracts"; break;
+      case "docs": title = renderDocs(view, r.a, r.b, r.c, render); break;
       default: renderSimpleHome(view); title = "Home";
     }
   } catch (e) {
@@ -332,7 +332,7 @@ async function shareInvite() {
 async function copyLink() { try { await navigator.clipboard.writeText(location.origin); toast("Link copied"); } catch (e) { toast("Copy this link: " + location.origin); } }
 
 /* ---------- auth ---------- */
-let authMode = "signin", recovery = false;
+let authMode = new URLSearchParams(location.search).has("signup") ? "signup" : "signin", recovery = false;
 function renderAuth(msg, email = "") {
   const titles = { signin: "Sign in", signup: "Create your account", reset: "Reset your password", newpass: "Choose a new password" };
   const btn = { signin: "Sign in", signup: "Create account", reset: "Send reset link", newpass: "Save password" };

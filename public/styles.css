@@ -1229,3 +1229,13 @@ a.sw-tr:hover { background: var(--surface-2); text-decoration: none; }
 .exp-expired { background: var(--bad-soft); color: var(--bad); }
 .exp-soon { background: var(--warn-soft); color: var(--warn); }
 .exp-ok { background: var(--ok-soft); color: var(--ok); }
+.crumbs { font-size: .84rem; color: var(--muted); display: flex; gap: 6px; flex-wrap: wrap; align-items: baseline; }
+.crumbs a { color: var(--muted); text-decoration: none; } .crumbs a:hover { color: var(--ink); text-decoration: underline; }
+.vgrid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.vcard { display: grid; gap: 6px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); color: var(--ink); text-decoration: none; min-width: 0; }
+.vcard:hover { border-color: var(--line-2); background: var(--surface-2); }
+.vcard-h { display: flex; align-items: center; gap: 8px; min-width: 0; } .vcard-h b { overflow-wrap: anywhere; }
+.vcard small { color: var(--muted); } .vcard-f { display: flex; flex-wrap: wrap; gap: 6px; min-height: 4px; }
+.sharebox { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-2); }
+.sharebox p { margin: 0; }
+.trow.nohover { cursor: default; } .trow.nohover:hover { background: none; }

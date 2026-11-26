@@ -1,8 +1,9 @@
-// Documents & contracts register — pure rules (no DOM, no network) so they can be unit-tested.
-// A register document is an ordinary `documents` row with register = dlusso|commerx and section = company|staff.
+// Documents & contracts vault — pure rules (no DOM, no network) so they can be unit-tested.
+// Each login has its own vault: entities (Company + Staff documents) and Personal documents in its own categories.
 
-export const REGISTERS = { dlusso: "D'Lusso", commerx: "Commerx" };
 export const SECTIONS = { company: "Company documents", staff: "Staff documents" };
+// Before 26 Nov 2026 documents lived in the shared `documents` table with register = dlusso|commerx; they're moved into the vault.
+export const LEGACY_ENTITY = { dlusso: "D'Lusso", commerx: "Commerx" };
 
 // Company paperwork first in the order people look for it; contracts at the end.
 export const DOC_TYPES = {
@@ -30,7 +31,6 @@ export function expiryLabel(expiry, today) {
   return state === "soon" ? `Expires in ${days} day${days === 1 ? "" : "s"}` : "";
 }
 
-export const inRegister = (d, reg, section) => !d.deleted_at && d.register === reg && (!section || d.register_section === section);
 
 const typeRank = (section, t) => { const i = DOC_TYPES[section].indexOf(t); return i < 0 ? 99 : i; };
 
@@ -63,10 +63,38 @@ export function expiryCounts(docs, today) {
 export const defaultTitle = (section, docType, person) => section === "staff" && person ? `${person.trim()} – ${docType}` : docType;
 
 /** Validation for the upload / edit form. Returns an error message or "". */
-export function validateRegDoc({ section, doc_type, person_name, issue_date, expiry_date }) {
-  if (!SECTIONS[section]) return "Choose company or staff.";
-  if (!doc_type) return "Choose the document type.";
+export function validateRegDoc({ section, doc_type, person_name, issue_date, expiry_date, title }) {
+  if (section === "personal") {
+    if (!(title || "").trim()) return "Give the document a name.";
+  } else {
+    if (!SECTIONS[section]) return "Choose company or staff.";
+    if (!doc_type) return "Choose the document type.";
+  }
   if (section === "staff" && !(person_name || "").trim()) return "Enter the staff member's name.";
   if (issue_date && expiry_date && expiry_date < issue_date) return "Expiry date can't be before the issue date.";
   return "";
+}
+
+/* ---------- names ---------- */
+export const cleanName = s => String(s || "").replace(/\s+/g, " ").trim();
+export function validateName(name, existing, max = 80) {
+  const n = cleanName(name);
+  if (!n) return "Enter a name.";
+  if (n.length > max) return `Keep it under ${max} characters.`;
+  if (existing.some(x => x.toLowerCase() === n.toLowerCase())) return "You already have one with that name.";
+  return "";
+}
+
+/* ---------- share links ---------- */
+export const SHARE_EXPIRY = { never: "Never expires", d7: "Expires in 7 days", d30: "Expires in 30 days" };
+export function shareExpiresAt(choice, now = new Date()) {
+  const days = { d7: 7, d30: 30 }[choice];
+  return days ? new Date(now.getTime() + days * 86400000).toISOString() : null;
+}
+export const shareUrl = (origin, token) => `${String(origin).replace(/\/$/, "")}/s.html?t=${encodeURIComponent(token)}`;
+export const whatsappUrl = (title, url) => `https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`;
+export function shareState(s, now = new Date()) {
+  if (s.revoked_at) return "revoked";
+  if (s.expires_at && new Date(s.expires_at) < now) return "expired";
+  return "active";
 }

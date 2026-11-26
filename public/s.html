@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shared document · J. Desk</title>
+  <meta name="description" content="A document shared securely from a J. Desk vault. View or download it.">
+  <meta property="og:title" content="A document was shared with you · J. Desk">
+  <meta property="og:description" content="Stored in a J. Desk secure vault. Tap to view or download.">
+  <meta property="og:image" content="/icons/icon-512.png">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Sora:wght@700&display=swap">
+  <style>
+    :root { --paper: #f6f5f3; --surface: #ffffff; --ink: #1b1a19; --muted: #6b6661; --line: #e7e5e2; --accent: #c2410c; --accent-soft: #fbeadf; --bad: #b3261e; --bad-soft: #fbe4e2;
+      --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; --display: "Sora", var(--font); color-scheme: light; }
+    @media (prefers-color-scheme: dark) { :root { --paper: #121212; --surface: #1a1a1b; --ink: #ece9e5; --muted: #9c968f; --line: #2c2b2a; --accent-soft: #3a2316; --bad: #f28b82; --bad-soft: #3d1b19; color-scheme: dark; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100dvh; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--font); display: grid; place-items: start center; padding: 28px 16px 40px; }
+    main { width: 100%; max-width: 460px; display: grid; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); justify-self: center; }
+    .brand img { border-radius: 9px; }
+    .wm { font: 700 1.6rem/1 var(--display); letter-spacing: -.035em; } .wm i { color: var(--accent); font-style: normal; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; display: grid; gap: 16px; }
+    .doc { display: flex; gap: 14px; align-items: flex-start; }
+    .ico { flex: none; width: 52px; height: 60px; border-radius: 8px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font: 700 .78rem var(--font); letter-spacing: .04em; }
+    h1 { margin: 0; font-size: 1.2rem; line-height: 1.3; overflow-wrap: anywhere; }
+    .meta { color: var(--muted); font-size: .88rem; margin-top: 3px; }
+    .by { font-size: .95rem; } .by b { font-weight: 600; }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border-radius: 10px; font: 600 1rem var(--font); text-decoration: none; border: 1px solid var(--line); color: var(--ink); background: var(--surface); cursor: pointer; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .vault { display: flex; gap: 10px; align-items: flex-start; font-size: .86rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+    .vault svg { flex: none; width: 18px; height: 18px; margin-top: 1px; fill: none; stroke: var(--accent); stroke-width: 1.8; }
+    .cta { text-align: center; display: grid; gap: 8px; padding: 18px; border-radius: 16px; background: var(--surface); border: 1px dashed var(--line); }
+    .cta p { margin: 0; color: var(--muted); font-size: .92rem; } .cta strong { color: var(--ink); }
+    .cta a { color: var(--accent); font-weight: 600; text-decoration: none; } .cta a:hover { text-decoration: underline; }
+    .err { color: var(--bad); background: var(--bad-soft); border-radius: 10px; padding: 12px 14px; }
+    .muted { color: var(--muted); } .hide { display: none !important; }
+    .spin { width: 22px; height: 22px; border: 2.5px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: s .8s linear infinite; justify-self: center; }
+    @keyframes s { to { transform: rotate(360deg); } }
+    footer { text-align: center; font-size: .78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="brand" href="/" aria-label="J. Desk"><img src="/icons/logo.svg" width="34" height="34" alt=""><span class="wm">J<i>.</i> Desk</span></a>
+
+    <section class="card" id="loading" aria-live="polite"><div class="spin" role="status" aria-label="Loading"></div><p class="muted" style="margin:0;text-align:center">Opening the shared document…</p></section>
+
+    <section class="card hide" id="doc">
+      <div class="doc"><div class="ico" id="d-kind">PDF</div><div><h1 id="d-title"></h1><div class="meta" id="d-meta"></div></div></div>
+      <div class="by">Shared by <b id="d-by"></b></div>
+      <div class="btns">
+        <a class="btn" id="d-view" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>View</a>
+        <a class="btn primary" id="d-dl"><svg viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/></svg>Download</a>
+      </div>
+      <div class="vault"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 018 0v2.5"/></svg>
+        <span>This document is stored in a <b>J. Desk secure vault</b> and was shared by <b id="d-by2"></b>. The View and Download links are private and expire after 10 minutes. Refresh this page for fresh ones.</span></div>
+    </section>
+
+    <section class="card hide" id="gone"><h1>This link isn't available</h1><p class="err" id="g-text" style="margin:0">The link has expired or was turned off by the person who shared it.</p><p class="muted" style="margin:0">Ask them to share the document again.</p></section>
+
+    <section class="cta">
+      <p><strong>Keep your own documents safe and share them in one tap.</strong></p>
+      <p>CRs, licences, IDs, contracts, all in one private vault with expiry reminders. J. Desk is free.</p>
+      <a href="/?signup=1">Create your free J. Desk account →</a>
+    </section>
+    <footer>J. Desk by Jezil Siddeek</footer>
+  </main>
+  <script src="/config.js"></script>
+  <script src="/js/share.js"></script>
+</body>
+</html>

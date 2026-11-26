@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { expiryState, expiryLabel, groupStaff, sortCompany, expiryCounts, defaultTitle, validateRegDoc, isAccepted, inRegister } from "../../public/js/registry.js";
+import { expiryState, expiryLabel, groupStaff, sortCompany, expiryCounts, defaultTitle, validateRegDoc, isAccepted, cleanName, validateName, shareExpiresAt, shareUrl, whatsappUrl, shareState } from "../../public/js/registry.js";
 
 const T = "2026-11-26";
 test("expiry state on calendar dates", () => {
@@ -50,7 +50,22 @@ test("counts, titles, validation, file types, register filter", () => {
   assert.equal(isAccepted({ type: "application/pdf", name: "a.pdf" }), true);
   assert.equal(isAccepted({ type: "", name: "QID.PDF" }), true);
   assert.equal(isAccepted({ type: "application/zip", name: "a.zip" }), false);
-  assert.equal(inRegister({ register: "dlusso", register_section: "staff" }, "dlusso", "staff"), true);
-  assert.equal(inRegister({ register: "dlusso", register_section: "staff", deleted_at: "x" }, "dlusso"), false);
-  assert.equal(inRegister({ register: null }, "dlusso"), false);
+  assert.equal(validateRegDoc({ section: "personal", title: " " }), "Give the document a name.");
+  assert.equal(validateRegDoc({ section: "personal", title: "Passport" }), "");
+});
+test("names, share links", () => {
+  assert.equal(cleanName("  D'Lusso   Bespoke "), "D'Lusso Bespoke");
+  assert.equal(validateName("", []), "Enter a name.");
+  assert.equal(validateName("commerx", ["Commerx"]), "You already have one with that name.");
+  assert.equal(validateName("x".repeat(61), [], 60), "Keep it under 60 characters.");
+  assert.equal(validateName("Property", ["Commerx"]), "");
+  const now = new Date("2026-11-26T12:00:00Z");
+  assert.equal(shareExpiresAt("never", now), null);
+  assert.equal(shareExpiresAt("d7", now), "2026-12-03T12:00:00.000Z");
+  assert.equal(shareExpiresAt("d30", now), "2026-12-26T12:00:00.000Z");
+  assert.equal(shareUrl("https://jd.example/", "abc_DEF-123"), "https://jd.example/s.html?t=abc_DEF-123");
+  assert.ok(whatsappUrl("CR extract", "https://x/s.html?t=1").startsWith("https://wa.me/?text=CR%20extract%0Ahttps"));
+  assert.equal(shareState({ revoked_at: null, expires_at: null }, now), "active");
+  assert.equal(shareState({ revoked_at: "2026-11-01T00:00:00Z" }, now), "revoked");
+  assert.equal(shareState({ revoked_at: null, expires_at: "2026-11-20T00:00:00Z" }, now), "expired");
 });
